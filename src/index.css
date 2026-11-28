@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #080d1a;
+  --bg-secondary: #10182a;
+  --bg-card: #151f33;
+  --accent-primary: #648cff;
+  --accent-secondary: #9b87ff;
+  --text-primary: #f1f5ff;
+  --text-secondary: #94a3b8;
+}
+
+/* Accent theme overrides controllable from Profile / Settings */
+[data-accent='electric'] {
+  --accent-primary: #648cff;
+  --accent-secondary: #38bdf8;
+}
+
+[data-accent='violet'] {
+  --accent-primary: #9b87ff;
+  --accent-secondary: #c084fc;
+}
+
+[data-accent='aurora'] {
+  --accent-primary: #648cff;
+  --accent-secondary: #9b87ff;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .midnight-card {
+    background: linear-gradient(155deg, rgba(21, 31, 51, 0.92) 0%, rgba(16, 24, 42, 0.92) 100%);
+    border: 1px solid rgba(241, 245, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.72);
+  }
+
+  .midnight-card-hover {
+    @apply midnight-card transition-all duration-300;
+  }
+
+  .midnight-card-hover:hover {
+    border-color: rgba(100, 140, 255, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px -12px rgba(100, 140, 255, 0.2);
+  }
+
+  .midnight-glass {
+    background: rgba(16, 24, 42, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(241, 245, 255, 0.07);
+  }
+
+  .midnight-input {
+    @apply w-full rounded-xl bg-[#080D1A]/80 border border-white/10 px-4 py-3 text-sm text-[#F1F5FF] placeholder:text-[#94A3B8]/70 outline-none transition-all duration-200;
+  }
+
+  .midnight-input:focus {
+    border-color: rgba(100, 140, 255, 0.65);
+    box-shadow: 0 0 0 3px rgba(100, 140, 255, 0.16);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    box-shadow: 0 8px 22px -6px rgba(100, 140, 255, 0.45);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px -6px rgba(100, 140, 255, 0.6);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-[#F1F5FF] bg-[#151F33] border border-white/10 transition-all duration-200 hover:bg-[#1B2740] hover:border-[#648CFF]/40 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-[#94A3B8] transition-all duration-200 hover:text-[#F1F5FF] hover:bg-white/5;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
