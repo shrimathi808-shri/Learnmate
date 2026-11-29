@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu, GraduationCap, Flame } from 'lucide-react';
+import { Menu, GraduationCap, Flame, Sun, Moon } from 'lucide-react';
 import Sidebar from './Sidebar';
 import { useLearning } from '../context/LearningContext';
 
 export default function Layout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { preferences, stats } = useLearning();
+  const { preferences, stats, toggleThemeMode } = useLearning();
+  const isLight = preferences.themeMode === 'light';
 
   return (
     <div className="relative min-h-screen bg-[#080D1A] text-[#F1F5FF] flex">
@@ -42,14 +43,24 @@ export default function Layout({ children }) {
                 <GraduationCap className="h-4 w-4 text-white" />
               </div>
               <span className="font-display text-base font-bold text-[#F1F5FF]">
-                AI Tutor
+                LearnMate
               </span>
             </NavLink>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#151F33]/90 px-3 py-1.5 text-xs font-semibold">
-            <Flame className="h-3.5 w-3.5 text-amber-400" />
-            <span className="tabular-nums">{stats.streakDays}d</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleThemeMode}
+              aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#151F33]/90 text-[#94A3B8] hover:text-[#F1F5FF]"
+            >
+              {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+            <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#151F33]/90 px-3 py-1.5 text-xs font-semibold">
+              <Flame className="h-3.5 w-3.5 text-amber-400" />
+              <span className="tabular-nums">{stats.streakDays}d</span>
+            </div>
           </div>
         </header>
 

@@ -34,6 +34,8 @@ export default function ProfilePage() {
     accuracyRate,
     overallProgress,
     testHistory,
+    backendOnline,
+    llmStatus,
     updateProfile,
     updatePreferences,
     resetProgress,
@@ -342,25 +344,39 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Placeholder AI Backend Integration Setting */}
+          {/* FastAPI + Gemini Backend Status */}
           <div className="rounded-xl bg-[#080D1A]/75 border border-white/[0.08] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#F1F5FF]">
                 <Cpu className="h-4 w-4 text-[#648CFF]" />
-                <span>AI Backend Endpoint (Future Integration)</span>
+                <span>FastAPI + Gemini LLM Engine</span>
               </div>
-              <span className="text-[11px] text-amber-300">Local Sample Mode Active</span>
+              <span
+                className={`text-[11px] font-semibold ${
+                  !backendOnline
+                    ? 'text-[#F87171]'
+                    : llmStatus?.configured
+                    ? 'text-[#34D399]'
+                    : 'text-amber-300'
+                }`}
+              >
+                {!backendOnline
+                  ? 'Backend Offline'
+                  : llmStatus?.configured
+                  ? 'Gemini Connected'
+                  : 'API Key Needed (.env)'}
+              </span>
             </div>
             <input
               type="url"
               value={apiEndpoint}
               onChange={(e) => setApiEndpoint(e.target.value)}
-              placeholder="Optional future API URL (e.g., https://api.example.com/v1/tutor)"
+              placeholder="http://127.0.0.1:8000/api"
               className="midnight-input text-xs py-2.5"
+              readOnly
             />
             <p className="text-[11px] text-[#94A3B8]">
-              Currently powered by curated local sample lessons and questions. Connect an external AI backend later in{' '}
-              <code className="text-[#648CFF]">src/services/aiTutorService.js</code>.
+              {llmStatus?.message || 'Configure GEMINI_API_KEY in your local .env file.'}
             </p>
           </div>
 
@@ -390,6 +406,34 @@ export default function ProfilePage() {
             <h2 className="font-display text-lg font-bold text-[#F1F5FF]">
               Theme & Study Preferences
             </h2>
+          </div>
+
+          <div className="space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+              Appearance Mode
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'dark', label: 'Midnight Dark' },
+                { id: 'light', label: 'Daylight Light' },
+              ].map((mode) => {
+                const active = (preferences.themeMode || 'dark') === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => updatePreferences({ themeMode: mode.id })}
+                    className={`rounded-xl border py-2.5 px-3 text-xs font-semibold transition-all ${
+                      active
+                        ? 'border-[#648CFF] bg-[#648CFF]/15 text-[#F1F5FF]'
+                        : 'border-white/10 bg-[#080D1A]/70 text-[#94A3B8] hover:border-white/25'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-2.5">

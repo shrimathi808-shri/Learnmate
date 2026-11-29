@@ -118,7 +118,11 @@ export default function BeginnerPage() {
     const currentLevel = simplifyLevels[currentStepIdx] || 0;
     setIsAssisting(true);
     try {
-      const result = await simplifyLessonStep({ step, level: currentLevel });
+      const result = await simplifyLessonStep({
+        topicTitle: lesson.title,
+        step,
+        level: currentLevel,
+      });
       setSimplifiedNotes((prev) => ({
         ...prev,
         [currentStepIdx]: [...(prev[currentStepIdx] || []), result.text],
@@ -127,6 +131,8 @@ export default function BeginnerPage() {
         ...prev,
         [currentStepIdx]: currentLevel + 1,
       }));
+    } catch (err) {
+      setError(err.message || 'Unable to simplify this step right now.');
     } finally {
       setIsAssisting(false);
     }
@@ -138,11 +144,17 @@ export default function BeginnerPage() {
     const existing = extraExamples[currentStepIdx] || [];
     setIsAssisting(true);
     try {
-      const result = await generateStepExample({ step, count: existing.length });
+      const result = await generateStepExample({
+        topicTitle: lesson.title,
+        step,
+        count: existing.length,
+      });
       setExtraExamples((prev) => ({
         ...prev,
         [currentStepIdx]: [...existing, result.text],
       }));
+    } catch (err) {
+      setError(err.message || 'Unable to generate an example right now.');
     } finally {
       setIsAssisting(false);
     }

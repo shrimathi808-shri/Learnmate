@@ -22,36 +22,36 @@ import { EngineStatusPill, ProgressBar } from '../components/common/UIPrimitives
 
 const FEATURE_CARDS = [
   {
-    id: 'beginner',
-    title: 'Beginner Mode',
-    description: 'Learn concepts from scratch with simple explanations.',
-    icon: BookOpen,
-    buttonLabel: 'Start Learning',
-    path: '/beginner',
+    id: 'tutor',
+    title: 'AI Tutor Chat',
+    description: 'Ask engineering & college doubts with step-by-step Gemini explanations and follow-ups.',
+    icon: Sparkles,
+    buttonLabel: 'Open AI Tutor',
+    path: '/tutor',
     accentFrom: 'from-[#648CFF]/20',
     accentTo: 'to-[#648CFF]/5',
     iconColor: 'text-[#648CFF]',
     iconBg: 'bg-[#648CFF]/15 border-[#648CFF]/30',
   },
   {
-    id: 'practice',
-    title: 'Practice Mode',
-    description: 'Strengthen your understanding through interactive exercises.',
-    icon: Brain,
-    buttonLabel: 'Start Practising',
-    path: '/practice',
+    id: 'quiz',
+    title: 'Quiz Generator',
+    description: 'Generate dynamic Gemini quizzes, get instant evaluations, and save scores to SQLite.',
+    icon: ClipboardCheck,
+    buttonLabel: 'Generate Quiz',
+    path: '/quiz',
     accentFrom: 'from-[#9B87FF]/20',
     accentTo: 'to-[#9B87FF]/5',
     iconColor: 'text-[#9B87FF]',
     iconBg: 'bg-[#9B87FF]/15 border-[#9B87FF]/30',
   },
   {
-    id: 'test',
-    title: 'Test Mode',
-    description: 'Test your knowledge with AI-generated quizzes.',
-    icon: ClipboardCheck,
-    buttonLabel: 'Take a Test',
-    path: '/test',
+    id: 'progress',
+    title: 'Learning Progress',
+    description: 'Track quiz history, completed topics, and get AI-powered revision suggestions.',
+    icon: TrendingUp,
+    buttonLabel: 'View Progress',
+    path: '/progress',
     accentFrom: 'from-sky-400/20',
     accentTo: 'to-[#648CFF]/5',
     iconColor: 'text-sky-400',
@@ -109,18 +109,16 @@ export default function HomePage() {
       return;
     }
     setSearchError('');
-    if (searchResults.length > 0) {
-      navigate(`/beginner?topicId=${encodeURIComponent(searchResults[0].id)}`);
-    } else {
-      navigate(`/beginner?topic=${encodeURIComponent(trimmed)}`);
-    }
+    navigate(`/tutor?topic=${encodeURIComponent(trimmed)}`);
   };
 
   const handleResumeTopic = (item) => {
     if (item.mode === 'Practice Mode') {
       navigate(`/practice?topicId=${encodeURIComponent(item.id)}`);
-    } else if (item.mode === 'Test Mode') {
-      navigate(`/test?topicId=${encodeURIComponent(item.id)}`);
+    } else if (item.mode === 'Test Mode' || item.mode === 'Quiz Generator') {
+      navigate(`/quiz?topic=${encodeURIComponent(item.title)}`);
+    } else if (item.mode === 'AI Tutor') {
+      navigate(`/tutor?topic=${encodeURIComponent(item.title)}`);
     } else {
       navigate(`/beginner?topicId=${encodeURIComponent(item.id)}`);
     }

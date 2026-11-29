@@ -1,11 +1,31 @@
 import React from 'react';
 import { Loader2, AlertCircle, Sparkles, RefreshCw } from 'lucide-react';
+import { useLearning } from '../../context/LearningContext';
 
-export function EngineStatusPill({ label = 'Simulated AI • Local Sample Data' }) {
+export function EngineStatusPill({ label }) {
+  const { backendOnline, llmStatus } = useLearning();
+
+  let displayLabel = label;
+  let dotClass = 'bg-amber-400';
+
+  if (!displayLabel) {
+    if (!backendOnline) {
+      displayLabel = 'Backend Offline • Start FastAPI';
+      dotClass = 'bg-[#F87171]';
+    } else if (llmStatus?.configured) {
+      displayLabel = `Gemini AI Connected (${llmStatus.model || 'gemini-2.5-flash'})`;
+      dotClass = 'bg-[#34D399]';
+    } else {
+      displayLabel = 'Gemini Key Missing (.env)';
+      dotClass = 'bg-amber-400';
+    }
+  }
+
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#648CFF]/25 bg-[#648CFF]/10 px-3 py-1 text-xs font-medium text-[#94A3B8]">
+    <span className="inline-flex items-center gap-2 rounded-full border border-[#648CFF]/25 bg-[#648CFF]/10 px-3 py-1 text-xs font-medium text-[#94A3B8]">
+      <span className={`h-2 w-2 rounded-full ${dotClass}`} />
       <Sparkles className="h-3.5 w-3.5 text-[#648CFF]" />
-      <span>{label}</span>
+      <span>{displayLabel}</span>
     </span>
   );
 }

@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { SUBJECTS, TOPICS } from '../data/curriculumData';
-import { evaluatePracticeAnswer, generateTestQuiz } from '../services/aiTutorService';
+import { evaluateGeneratedQuiz, generateTestQuiz } from '../services/aiTutorService';
 import { useLearning } from '../context/LearningContext';
 import {
   ConfirmModal,
@@ -26,7 +26,7 @@ import {
 } from '../components/common/UIPrimitives';
 
 const QUESTION_COUNTS = [5, 10, 15, 20];
-const DIFFICULTY_OPTIONS = ['Easy', 'Medium', 'Hard', 'Adaptive'];
+const DIFFICULTY_OPTIONS = ['Beginner', 'Intermediate', 'Advanced'];
 const QUESTION_TYPES = [
   { id: 'MCQ', label: 'MCQ Only', desc: '4-choice multiple choice questions' },
   { id: 'Mixed', label: 'Mixed Format', desc: 'Multiple choice + short answer' },
@@ -40,18 +40,28 @@ function formatDuration(seconds) {
 
 export default function TestPage() {
   const [searchParams] = useSearchParams();
-  const { preferences, recordTestCompletion } = useLearning();
+  const { preferences, recordTestCompletion, refreshProgress } = useLearning();
 
   const initialTopicId = searchParams.get('topicId') || 'all';
+  const initialCustomTopic = searchParams.get('topic') || '';
   const initialTopicObj = TOPICS.find((t) => t.id === initialTopicId);
 
   // Phase: 'config' | 'quiz' | 'results'
   const [phase, setPhase] = useState('config');
 
   // Configuration State
+  const [customTopic, setCustomTopic] = useState(initialCustomTopic);
   const [subjectId, setSubjectId] = useState(initialTopicObj?.subjectId || 'all');
   const [topicId, setTopicId] = useState(initialTopicObj ? initialTopicObj.id : 'all');
-  const [difficulty, setDifficulty] = useState(preferences.defaultDifficulty || 'Medium');
+  const [difficulty, setDifficulty] = useState(
+    preferences.defaultDifficulty === 'Medium'
+      ? 'Intermediate'
+      : preferences.defaultDifficulty === 'Hard'
+      ? 'Advanced'
+      : preferences.defaultDifficulty === 'Easy'
+      ? 'Beginner'
+      : preferences.defaultDifficulty || 'Beginner'
+  );
   const [questionCount, setQuestionCount] = useState(5);
   const [questionType, setQuestionType] = useState('MCQ');
 
@@ -96,6 +106,7 @@ export default function TestPage() {
     setError('');
     try {
       const generated = await generateTestQuiz({
+        customTopic,
         subjectId,
         topicId,
         difficulty,
@@ -133,60 +144,87 @@ export default function TestPage() {
     }, 0);
   }, [quiz, answers]);
 
-  const handleConfirmSubmit = () => {
+  const handleConfirmSubmit = async () => {
     if (!quiz) return;
     setShowSubmitModal(false);
+    setIsLoading(true);
+    setError('');
 
-    let correctCount = 0;
-    const topicMap = {};
+    try {
+      const evalRes = await evaluateGeneratedQuiz({
+        quiz,
+        answers,
+        durationSeconds: elapsedSeconds,
+      });
 
-    const evaluatedItems = quiz.questions.map((q, index) => {
-      const rawResponse = answers[q.id];
-      const evalResult = evaluatePracticeAnswer(q, rawResponse);
-      if (evalResult.isCorrect) correctCount += 1;
+      const serverSummary = evalRes.summary || {};
+      const evaluations = evalRes.evaluations || [];
 
-      if (!topicMap[q.topic]) {
-        topicMap[q.topic] = { topic: q.topic, subject: q.subject, total: 0, correct: 0 };
-      }
-      topicMap[q.topic].total += 1;
-      if (evalResult.isCorrect) topicMap[q.topic].correct += 1;
+      const evaluatedItems = evaluations.map((ev, index) => {
+        const matchedQ =
+          quiz.questions.find((q) => String(q.id) === String(ev.question_id)) ||
+          quiz.questions[index] ||
+          {};
+        const isCorrect = ev.status === 'correct';
+        return {
+          index: index + 1,
+          question: {
+            ...matchedQ,
+            prompt: ev.question || matchedQ.prompt,
+            explanation: ev.feedback || ev.explanation || matchedQ.explanation,
+          },
+          isCorrect,
+          status: ev.status,
+          marksObtained: ev.marks_obtained,
+          maxMarks: ev.max_marks,
+          correctAnswerText: ev.expected_answer || matchedQ.expectedAnswer || 'See explanation',
+          userAnswerText: ev.student_answer || 'No answer provided',
+        };
+      });
 
-      return {
-        index: index + 1,
-        question: q,
-        ...evalResult,
+      const total = serverSummary.total_questions || quiz.questions.length;
+      const correctCount = serverSummary.correct_answers || 0;
+      const percentage = Math.round(serverSummary.percentage || 0);
+
+      const summary = {
+        title: quiz.title,
+        total,
+        correctCount,
+        incorrectCount: total - correctCount,
+        percentage,
+        performanceLevel: serverSummary.performance_level || 'Completed',
+        marksObtained: serverSummary.total_marks_obtained ?? correctCount,
+        maxMarks: serverSummary.max_possible_marks ?? total,
+        durationSeconds: elapsedSeconds,
+        savedToDb: Boolean(evalRes?.saved?.success),
+        topicBreakdown: [
+          {
+            topic: quiz.topic || quiz.title,
+            total,
+            correct: correctCount,
+            percentage,
+          },
+        ],
+        items: evaluatedItems,
       };
-    });
 
-    const total = quiz.questions.length;
-    const percentage = Math.round((correctCount / total) * 100);
-    const topicBreakdown = Object.values(topicMap).map((entry) => ({
-      ...entry,
-      percentage: Math.round((entry.correct / entry.total) * 100),
-    }));
+      setResults(summary);
+      setReviewFilter(summary.incorrectCount > 0 ? 'incorrect' : 'all');
+      setPhase('results');
 
-    const summary = {
-      title: quiz.title,
-      total,
-      correctCount,
-      incorrectCount: total - correctCount,
-      percentage,
-      durationSeconds: elapsedSeconds,
-      topicBreakdown,
-      items: evaluatedItems,
-    };
-
-    setResults(summary);
-    setReviewFilter(summary.incorrectCount > 0 ? 'incorrect' : 'all');
-    setPhase('results');
-
-    recordTestCompletion({
-      title: quiz.title,
-      score: correctCount,
-      total,
-      percentage,
-      difficulty: quiz.difficulty,
-    });
+      recordTestCompletion({
+        title: quiz.topic || quiz.title,
+        score: correctCount,
+        total,
+        percentage,
+        difficulty: quiz.difficulty,
+      });
+      await refreshProgress();
+    } catch (err) {
+      setError(err.message || 'Unable to evaluate quiz.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const activeQuestion = quiz?.questions?.[currentIdx];
@@ -201,11 +239,11 @@ export default function TestPage() {
               <ClipboardCheck className="h-5 w-5" />
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F1F5FF]">
-              Test Mode
+              AI Quiz Generator
             </h1>
           </div>
           <p className="mt-1.5 text-sm text-[#94A3B8]">
-            Configure customized quizzes, benchmark retention, and review detailed diagnostics.
+            Generate dynamic Gemini-powered quizzes, get detailed answer evaluations, and save scores to SQLite.
           </p>
         </div>
         <EngineStatusPill />
@@ -233,6 +271,23 @@ export default function TestPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="md:col-span-2">
+              <label
+                htmlFor="test-custom-topic"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-2"
+              >
+                Custom College / Engineering Topic (Overrides Dropdown)
+              </label>
+              <input
+                id="test-custom-topic"
+                type="text"
+                value={customTopic}
+                onChange={(e) => setCustomTopic(e.target.value)}
+                placeholder="e.g., Operating Systems Deadlocks, DBMS Normalization, Thermodynamics..."
+                className="midnight-input"
+              />
+            </div>
+
             <div>
               <label
                 htmlFor="test-subject"

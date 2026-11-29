@@ -28,6 +28,93 @@
   --accent-secondary: #9b87ff;
 }
 
+/* Light theme support while preserving Zeba's Midnight theme as default */
+html.light {
+  --bg-main: #f4f7fc;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.light .midnight-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.96) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+html.light .midnight-glass {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+html.light .midnight-input {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+}
+
+html.light .midnight-input::placeholder {
+  color: #64748b;
+}
+
+html.light .btn-secondary {
+  background-color: #eef2ff;
+  color: #1e293b;
+  border-color: rgba(100, 140, 255, 0.25);
+}
+
+html.light .btn-secondary:hover:not(:disabled) {
+  background-color: #e0e7ff;
+}
+
+html.light .btn-ghost {
+  color: #475569;
+}
+
+html.light .btn-ghost:hover {
+  color: #0f172a;
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+/* Map Midnight dark utility classes cleanly when Light mode is toggled */
+html.light [class*='bg-[#080D1A]'] {
+  background-color: #f4f7fc !important;
+}
+
+html.light [class*='bg-[#10182A]'] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html.light [class*='bg-[#151F33]'] {
+  background-color: #f1f5f9 !important;
+}
+
+html.light [class*='text-[#F1F5FF]'] {
+  color: #0f172a !important;
+}
+
+html.light [class*='text-[#94A3B8]'] {
+  color: #475569 !important;
+}
+
+html.light [class*='border-white/'] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
 @layer base {
   html {
     background-color: var(--bg-main);

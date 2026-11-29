@@ -2,28 +2,42 @@ import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home,
+  Bot,
   BookOpen,
   Brain,
   ClipboardCheck,
+  BarChart3,
   Settings,
   GraduationCap,
   Flame,
   Zap,
   X,
   Cpu,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useLearning } from '../context/LearningContext';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/beginner', label: 'Beginner Mode', icon: BookOpen },
-  { to: '/practice', label: 'Practice Mode', icon: Brain },
-  { to: '/test', label: 'Test Mode', icon: ClipboardCheck },
+  { to: '/', label: 'Dashboard', icon: Home, end: true },
+  { to: '/tutor', label: 'AI Tutor', icon: Bot },
+  { to: '/quiz', label: 'Quiz Generator', icon: ClipboardCheck },
+  { to: '/progress', label: 'Learning Progress', icon: BarChart3 },
+  { to: '/beginner', label: 'Beginner Lessons', icon: BookOpen },
+  { to: '/practice', label: 'Practice Drills', icon: Brain },
   { to: '/profile', label: 'Profile / Settings', icon: Settings },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { profile, stats, overallProgress } = useLearning();
+  const {
+    profile,
+    stats,
+    overallProgress,
+    preferences,
+    toggleThemeMode,
+    backendOnline,
+    llmStatus,
+  } = useLearning();
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -39,6 +53,8 @@ export default function Sidebar({ isOpen, onClose }) {
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join('');
+
+  const isLight = preferences.themeMode === 'light';
 
   return (
     <>
@@ -57,9 +73,9 @@ export default function Sidebar({ isOpen, onClose }) {
           isOpen ? 'translate-x-0 shadow-2xl shadow-black/60' : '-translate-x-full'
         }`}
       >
-        <div>
+        <div className="overflow-y-auto pr-1">
           {/* Brand Logo */}
-          <div className="mb-8 flex items-center justify-between px-2">
+          <div className="mb-6 flex items-center justify-between px-2">
             <NavLink
               to="/"
               onClick={onClose}
@@ -67,30 +83,45 @@ export default function Sidebar({ isOpen, onClose }) {
             >
               <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#648CFF] to-[#9B87FF] shadow-glow-blue transition-transform duration-300 group-hover:scale-105">
                 <GraduationCap className="h-6 w-6 text-white" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#10182A] bg-[#34D399]" />
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#10182A] ${
+                    llmStatus?.configured ? 'bg-[#34D399]' : 'bg-amber-400'
+                  }`}
+                />
               </div>
               <div>
                 <span className="block font-display text-lg font-bold tracking-tight text-[#F1F5FF]">
-                  AI Tutor
+                  LearnMate
                 </span>
                 <span className="block text-[11px] font-medium text-[#94A3B8]">
-                  Intelligent Learning
+                  Gemini AI Companion
                 </span>
               </div>
             </NavLink>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-white/5 hover:text-[#F1F5FF] lg:hidden"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleThemeMode}
+                aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-white/5 hover:text-[#F1F5FF] transition-colors"
+              >
+                {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close navigation menu"
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-white/5 hover:text-[#F1F5FF] lg:hidden"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="space-y-1.5">
+          <nav className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
@@ -100,7 +131,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   end={item.end}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `group relative flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 ${
+                    `group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? 'bg-gradient-to-r from-[#648CFF]/20 via-[#648CFF]/10 to-[#9B87FF]/10 text-[#F1F5FF] border border-[#648CFF]/30 shadow-[0_0_24px_-8px_rgba(100,140,255,0.45)]'
                         : 'text-[#94A3B8] border border-transparent hover:bg-white/[0.04] hover:text-[#F1F5FF]'
@@ -109,7 +140,6 @@ export default function Sidebar({ isOpen, onClose }) {
                 >
                   {({ isActive }) => (
                     <>
-                      {/* Active left accent indicator */}
                       <span
                         className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full transition-all duration-200 ${
                           isActive
@@ -175,7 +205,13 @@ export default function Sidebar({ isOpen, onClose }) {
 
           <div className="flex items-center gap-2 px-2 py-1 text-[11px] text-[#94A3B8]">
             <Cpu className="h-3.5 w-3.5 text-[#648CFF]" />
-            <span className="truncate">Local Sample Engine • API-Ready</span>
+            <span className="truncate">
+              {!backendOnline
+                ? 'FastAPI Backend Offline'
+                : llmStatus?.configured
+                ? `Gemini Connected • ${llmStatus.model}`
+                : 'Gemini Key Needed (.env)'}
+            </span>
           </div>
         </div>
       </aside>

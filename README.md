@@ -1,152 +1,99 @@
-# 🎓 LearnMate – AI-Powered Personal Tutor
+# 🎓 LearnMate – LLM-Powered AI Learning Assistant
 
-> **HOMINGO HACK DAYS Hackathon Project**  
-> An intelligent, multi-level personal AI tutoring system designed to make complex academic concepts simple, engaging, and accessible for students at every stage of learning.
+> **HOMINGO HACK DAYS Project**  
+> A full-stack, Gemini-powered personal AI learning platform for college and engineering students, integrating all four teammates' contributions with a FastAPI backend, SQLite persistence, and a React + Tailwind frontend.
 
 ---
 
-## 👥 Team & Responsibilities
+## 👥 Team & Integrated Modules
 
-| Member | Role | Assigned Module | Key Files |
+| Member | Role | Assigned Module | Preserved & Integrated Files |
 | :--- | :--- | :--- | :--- |
-| **Shrimathi** | **Team Lead** | LLM & Gemini API Integration | `tutor.py`, `test_tutor.py` |
-| **Zeba** | Member | React & Tailwind Frontend (Midnight Theme) | `index.html`, `package.json`, `src/` |
+| **Shrimathi** | **Team Lead** | LLM & Gemini API Integration | `tutor.py`, `test_tutor.py`, `.env.example` |
+| **Zeba** | Member | React & Tailwind Frontend (Midnight + Light Modes) | `index.html`, `package.json`, `src/` |
 | **Selvarani** | Member | AI Quiz Generation, Evaluation & Quiz UI | `quiz.py`, `quiz_ui.py`, `test_quiz.py`, `QUIZ_README.md` |
 | **Deepshika** | Member | SQLite Database & Progress Tracking | `database.py`, `test_database.py` |
+| **Integration** | Full-Stack | Modular LLM Engine, Companion Storage & FastAPI API | `llm_service.py`, `app_storage.py`, `api.py`, `test_llm_and_api.py` |
 
 ---
 
-## 📂 Project Structure
+## 📂 Architecture & Project Structure
 
 ```text
 LearnMate/
-├── tutor.py                 # Core AI Tutor logic & Gemini API integration (Shrimathi)
-├── test_tutor.py            # Offline unit tests for tutor.py
+├── llm_service.py           # Modular LLM abstraction (BaseLLMProvider, GeminiLLMProvider)
+├── app_storage.py           # Companion SQLite storage (chat sessions, preferences, analytics)
+├── api.py                   # FastAPI server connecting React frontend to Python modules
+├── tutor.py                 # Core AI Tutor & Explain Differently module (Shrimathi)
 ├── quiz.py                  # AI quiz generation & conceptual evaluation (Selvarani)
 ├── quiz_ui.py               # Standalone interactive Streamlit Quiz UI (Selvarani)
-├── test_quiz.py             # Offline unit tests for quiz.py
-├── QUIZ_README.md           # Detailed Quiz module documentation
-├── database.py              # SQLite student accounts, history, scores & progress (Deepshika)
-├── test_database.py         # Offline unit tests for database.py
+├── database.py              # SQLite student accounts, history, scores & completion (Deepshika)
+├── test_tutor.py            # Offline unit tests for tutor.py (15 tests)
+├── test_quiz.py             # Offline unit tests for quiz.py (21 tests)
+├── test_database.py         # Offline unit tests for database.py (8 tests)
+├── test_llm_and_api.py      # Offline unit & FastAPI integration tests (7 tests)
 ├── requirements.txt         # Python dependencies
 ├── .env.example             # Environment variable template
-├── .gitignore               # Ignores Python, Node, env, cache, and local DB files
-├── index.html               # React app HTML entry (Learnmate.com)
-├── package.json             # Frontend dependencies & scripts (Zeba)
-├── package-lock.json        # Locked npm dependency tree
-├── tailwind.config.js       # Tailwind CSS Midnight theme config
-├── postcss.config.js        # PostCSS configuration
-├── vite.config.js           # Vite bundler configuration
-├── src/                     # React frontend source (Midnight Theme)
-│   ├── components/
-│   │   ├── common/UIPrimitives.jsx
-│   │   ├── Layout.jsx
-│   │   └── Sidebar.jsx
-│   ├── context/LearningContext.jsx
-│   ├── data/
-│   │   ├── curriculumData.js
-│   │   └── questionBank.js
-│   ├── pages/
-│   │   ├── HomePage.jsx
-│   │   ├── BeginnerPage.jsx
-│   │   ├── PracticePage.jsx
-│   │   ├── TestPage.jsx
-│   │   └── ProfilePage.jsx
-│   ├── services/aiTutorService.js
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-└── README.md                # Project documentation
+├── .env                     # Local secrets (gitignored — put your GEMINI_API_KEY here)
+├── index.html               # React app entry (Learnmate.com)
+├── package.json             # Frontend dependencies & scripts
+├── vite.config.js           # Vite dev server with /api proxy to FastAPI (port 8000)
+└── src/
+    ├── pages/
+    │   ├── HomePage.jsx       # Dashboard (/)
+    │   ├── TutorChatPage.jsx  # Multi-turn AI Tutor Chat (/tutor)
+    │   ├── BeginnerPage.jsx   # Structured 3-Step AI Lessons (/beginner)
+    │   ├── PracticePage.jsx   # Interactive Practice Drills (/practice)
+    │   ├── TestPage.jsx       # Dynamic AI Quiz Generator & Evaluator (/quiz, /test)
+    │   ├── ProgressPage.jsx   # SQLite Analytics & AI Revision Advice (/progress)
+    │   └── ProfilePage.jsx    # Profile, Light/Dark Mode & Backend Status (/profile)
+    ├── context/LearningContext.jsx
+    ├── services/apiClient.js
+    └── services/aiTutorService.js
 ```
 
 ---
 
-## 🚀 Module Overview
+## 🛠️ Setup & Running Locally
 
-### 1. AI Tutor & Gemini Integration (`tutor.py` – Shrimathi)
-Connects Python with Google's Gemini models via the official `google-genai` SDK:
-- **Three Adaptive Learning Modes**: `Beginner`, `Intermediate`, and `Advanced` pedagogical prompts.
-- **Context-Aware Follow-Up Chat**: Multi-turn conversation history support (`ask_tutor`).
-- **"Explain Differently" Engine**: Generates fresh analogies and alternative mental models (`explain_differently`).
-- **Shared Client Helper**: `get_gemini_client()` reused by other backend modules.
-
-### 2. AI Quiz Generation & Evaluation (`quiz.py`, `quiz_ui.py` – Selvarani)
-- **Customizable Quiz Generation (`generate_quiz`)**: Supports `Beginner`/`Intermediate`/`Advanced` difficulties and `MCQ`/`Short Answer`/`Mixed` formats.
-- **Smart Answer Evaluation (`evaluate_quiz`)**: Deterministic MCQ grading plus Gemini-powered conceptual grading with partial marks for short answers.
-- **Interactive Streamlit UI (`quiz_ui.py`)**: Can be run standalone with `streamlit run quiz_ui.py` (includes offline **"Load Sample Quiz"** mode).
-
-### 3. SQLite Database & Progress Tracking (`database.py` – Deepshika)
-- Manages `students`, `learning_history`, `quiz_scores`, and `completed_topics` tables using Python's built-in `sqlite3`.
-- Secures student passwords with salted PBKDF2-HMAC-SHA256 hashing (`hashlib`, `secrets`, `hmac`).
-
-### 4. React + Tailwind Frontend (`src/` – Zeba)
-Responsive EdTech web application with a cohesive Midnight Theme (`#080D1A`, `#10182A`, `#151F33`, `#648CFF`, `#9B87FF`):
-- **Home Dashboard (`/`)**, **Beginner Mode (`/beginner`)**, **Practice Mode (`/practice`)**, **Test Mode (`/test`)**, and **Profile & Settings (`/profile`)**.
-- Currently powered by curated local sample curriculum/question data in `src/data/` through `src/services/aiTutorService.js` and ready to connect to a backend API endpoint.
-
----
-
-## 🛠️ Setup & Installation
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/shrimathi808-shri/LearnMate.git
-cd LearnMate
-```
-
-### 2. Python Backend & Modules Setup
-
-#### Create and Activate a Virtual Environment
-```powershell
-# Windows (PowerShell)
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-```
-
-```bash
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-
-#### Install Python Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-#### Configure Your Gemini API Key
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Open `.env` and add your Gemini API key from [Google AI Studio](https://aistudio.google.com/):
+### 1. Configure Your Gemini API Key
+1. Open the local `.env` file (created from `.env.example`, ignored by git).
+2. Replace `your_api_key_here` with your key from [Google AI Studio](https://aistudio.google.com/):
    ```env
-   GEMINI_API_KEY=your_actual_api_key_here
+   GEMINI_API_KEY=your_actual_gemini_api_key
    GEMINI_MODEL=gemini-2.5-flash
    ```
 
-#### Run Python Unit Tests (Offline)
-```bash
-python -m pytest -v
+### 2. Install & Start the Python FastAPI Backend
+```powershell
+pip install -r requirements.txt
+python -m uvicorn api:app --reload --host 127.0.0.1 --port 8000
 ```
+API docs are available at `http://127.0.0.1:8000/docs`.
 
-#### Launch Standalone Quiz UI (Optional)
-```bash
-streamlit run quiz_ui.py
-```
-
-### 3. React Frontend Setup
-
+### 3. Install & Start the React Frontend
 > Requires **Node.js (v18+ LTS)** and **npm**.
 
-```bash
+```powershell
 npm install
 npm run dev
 ```
+Then open `http://localhost:5173` in Chrome.
 
-To build the frontend for production:
-```bash
+To create a production build:
+```powershell
 npm run build
+```
+
+### 4. Run All Python Unit & API Tests (Offline)
+```powershell
+python -m pytest -v
+```
+*(Runs all 51 tests across `test_tutor.py`, `test_quiz.py`, `test_database.py`, and `test_llm_and_api.py`.)*
+
+### 5. Optional: Standalone Streamlit Quiz UI
+```powershell
+python -m streamlit run quiz_ui.py
 ```
 
 ---
