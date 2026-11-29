@@ -1,14 +1,37 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-dist-ssr/
-
-# Local environment files
+# Environment variables and API keys
 .env
+.env.*
 .env.local
 .env.*.local
+!.env.example
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Testing cache and artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local SQLite databases
+*.db
+
+# Node / Frontend dependencies & build output
+node_modules/
+dist/
+dist-ssr/
 
 # Logs
 npm-debug.log*
@@ -16,8 +39,13 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Editor / OS files
+# Editor / IDE configuration
 .vscode/*
 !.vscode/extensions.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Operating System files
 .DS_Store
 Thumbs.db
