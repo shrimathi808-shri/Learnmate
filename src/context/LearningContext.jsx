@@ -75,7 +75,7 @@ export function LearningProvider({ children }) {
   const [llmStatus, setLlmStatus] = useState({
     configured: false,
     provider: 'gemini',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     message: 'Checking Gemini AI backend connection...',
   });
   const [progressData, setProgressData] = useState(null);
@@ -159,7 +159,7 @@ export function LearningProvider({ children }) {
       setLlmStatus({
         configured: false,
         provider: 'gemini',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         message: 'Backend server offline (start FastAPI on port 8000)',
       });
     }

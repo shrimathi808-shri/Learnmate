@@ -148,6 +148,28 @@ class BaseLLMProvider(ABC):
         return _parse_json_payload(raw)
 
 
+FALLBACK_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+)
+
+
+def _is_transient_gemini_error(exc: APIError) -> bool:
+    """Return True for transient capacity (503) or rate-limit (429) errors eligible for fallback."""
+    code = getattr(exc, "code", None)
+    msg = (getattr(exc, "message", None) or str(exc)).lower()
+    return (
+        code in (429, 500, 502, 503, 504)
+        or "high demand" in msg
+        or "unavailable" in msg
+        or "resource_exhausted" in msg
+        or "quota" in msg
+        or "rate limit" in msg
+    )
+
+
 class GeminiLLMProvider(BaseLLMProvider):
     """Google Gemini implementation using the official `google-genai` SDK."""
 
@@ -165,12 +187,13 @@ class GeminiLLMProvider(BaseLLMProvider):
 
     @property
     def default_model(self) -> str:
-        load_dotenv()
-        return self._explicit_model or os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+        load_dotenv(override=True)
+        return self._explicit_model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     def _get_client(self) -> genai.Client:
         if self._explicit_client is not None:
             return self._explicit_client
+        load_dotenv(override=True)
         try:
             return get_gemini_client(api_key=self._explicit_api_key)
         except ValueError as exc:
@@ -183,7 +206,7 @@ class GeminiLLMProvider(BaseLLMProvider):
     def is_configured(self) -> bool:
         if self._explicit_client is not None:
             return True
-        load_dotenv()
+        load_dotenv(override=True)
         key = self._explicit_api_key or os.getenv("GEMINI_API_KEY", "")
         cleaned = (key or "").strip()
         return bool(cleaned and cleaned != "your_api_key_here")
@@ -218,23 +241,41 @@ class GeminiLLMProvider(BaseLLMProvider):
             config_kwargs["response_mime_type"] = response_mime_type
 
         config = types.GenerateContentConfig(**config_kwargs)
-        target_model = model or self.default_model
+        primary_model = model or self.default_model
+        candidate_models: List[str] = [primary_model]
+        if not model and not self._explicit_model:
+            for fallback in FALLBACK_GEMINI_MODELS:
+                if fallback not in candidate_models:
+                    candidate_models.append(fallback)
 
-        try:
-            response = client.models.generate_content(
-                model=target_model,
-                contents=contents,
-                config=config,
-            )
-        except APIError as exc:
-            msg = getattr(exc, "message", str(exc))
+        response = None
+        last_api_error: Optional[APIError] = None
+        for idx, candidate in enumerate(candidate_models):
+            try:
+                response = client.models.generate_content(
+                    model=candidate,
+                    contents=contents,
+                    config=config,
+                )
+                break
+            except APIError as exc:
+                last_api_error = exc
+                if _is_transient_gemini_error(exc) and idx + 1 < len(candidate_models):
+                    continue
+                msg = getattr(exc, "message", str(exc))
+                raise LLMAPIError(
+                    f"Gemini API request failed: {msg}. Please check your API key, network, and quota."
+                ) from exc
+            except Exception as exc:
+                raise LLMAPIError(
+                    f"Unexpected error communicating with Gemini: {exc}"
+                ) from exc
+
+        if response is None and last_api_error is not None:
+            msg = getattr(last_api_error, "message", str(last_api_error))
             raise LLMAPIError(
                 f"Gemini API request failed: {msg}. Please check your API key, network, and quota."
-            ) from exc
-        except Exception as exc:
-            raise LLMAPIError(
-                f"Unexpected error communicating with Gemini: {exc}"
-            ) from exc
+            ) from last_api_error
 
         text = getattr(response, "text", None) if response else None
         if not text or not str(text).strip():

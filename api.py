@@ -66,6 +66,7 @@ def _get_gemini_client_for_modules(request: Request) -> Any:
     custom_client = getattr(request.app.state, "gemini_client", None)
     if custom_client is not None:
         return custom_client
+    llm_service.load_dotenv(override=True)
     return None
 
 
